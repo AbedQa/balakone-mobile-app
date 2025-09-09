@@ -1,14 +1,46 @@
 import 'package:ecommerce_app/core/services/cart_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
-import '../../../../core/models/product.dart';
-
+import '../../../../l10n/app_localizations.dart';
 import 'address_selection_page.dart';
 import 'payment_selection_page.dart';
+
+// Data Models
+// class CartItem {
+//   final Product product;
+//   final String selectedSize;
+//   final String selectedColor;
+//   int quantity;
+
+//   CartItem({
+//     required this.product,
+//     required this.selectedSize,
+//     required this.selectedColor,
+//     required this.quantity,
+//   });
+
+//   double get totalPrice => product.price * quantity;
+// }
+
+class Address {
+  final String id;
+  final String name;
+  final String address;
+  final String phone;
+  final bool isDefault;
+
+  Address({
+    required this.id,
+    required this.name,
+    required this.address,
+    required this.phone,
+    required this.isDefault,
+  });
+}
 
 class CheckoutPage extends StatefulWidget {
   final List<CartItem> cartItems;
@@ -27,6 +59,24 @@ class CheckoutPage extends StatefulWidget {
   @override
   State<CheckoutPage> createState() => _CheckoutPageState();
 }
+
+class PaymentMethod {
+  final String id;
+  final PaymentType type;
+  final String displayName;
+  final String details;
+  final bool isDefault;
+
+  PaymentMethod({
+    required this.id,
+    required this.type,
+    required this.displayName,
+    required this.details,
+    required this.isDefault,
+  });
+}
+
+enum PaymentType { card, wallet, cash }
 
 class _CheckoutPageState extends State<CheckoutPage> {
   Address? _selectedAddress;
@@ -91,23 +141,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSection({required String title, required Widget child}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: AppTextStyles.titleMedium.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).textTheme.bodyMedium?.color,
-          ),
-        ),
-        const SizedBox(height: 12),
-        child,
-      ],
     );
   }
 
@@ -205,6 +238,95 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
+  Widget _buildOrderItem(CartItem item, AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              image: DecorationImage(
+                image: NetworkImage(item.product.imageUrl),
+                fit: BoxFit.cover,
+                onError: (exception, stackTrace) {
+                  // Handle image loading error
+                },
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.product.name,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  '${l10n.size}: ${item.selectedSize} | ${l10n.color}: ${item.selectedColor}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: Theme.of(context).textTheme.bodySmall?.color,
+                  ),
+                ),
+                Text(
+                  'Qty: ${item.quantity}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: Theme.of(context).textTheme.bodySmall?.color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '\$${item.totalPrice.toStringAsFixed(0)}',
+            style: AppTextStyles.bodyMedium.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrderSummary(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          // Order Items
+          ...widget.cartItems.map((item) => _buildOrderItem(item, l10n)),
+
+          const Divider(),
+
+          // Price Breakdown
+          _buildPriceRow(
+              l10n.subtotal, '\$${widget.subtotal.toStringAsFixed(0)}'),
+          _buildPriceRow(
+              l10n.shipping, '\$${widget.shippingFee.toStringAsFixed(0)}'),
+          const Divider(),
+          _buildPriceRow(
+            l10n.total,
+            '\$${widget.total.toStringAsFixed(0)}',
+            isTotal: true,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPaymentSection(AppLocalizations l10n) {
     return GestureDetector(
       onTap: _selectPaymentMethod,
@@ -293,95 +415,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
-  Widget _buildOrderSummary(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: [
-          // Order Items
-          ...widget.cartItems.map((item) => _buildOrderItem(item, l10n)),
-
-          const Divider(),
-
-          // Price Breakdown
-          _buildPriceRow(
-              l10n.subtotal, '\$${widget.subtotal.toStringAsFixed(0)}'),
-          _buildPriceRow(
-              l10n.shipping, '\$${widget.shippingFee.toStringAsFixed(0)}'),
-          const Divider(),
-          _buildPriceRow(
-            l10n.total,
-            '\$${widget.total.toStringAsFixed(0)}',
-            isTotal: true,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOrderItem(CartItem item, AppLocalizations l10n) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              image: DecorationImage(
-                image: NetworkImage(item.product.imageUrl),
-                fit: BoxFit.cover,
-                onError: (exception, stackTrace) {
-                  // Handle image loading error
-                },
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.product.name,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  '${l10n.size}: ${item.selectedSize} | ${l10n.color}: ${item.selectedColor}',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color,
-                  ),
-                ),
-                Text(
-                  'Qty: ${item.quantity}',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: Theme.of(context).textTheme.bodySmall?.color,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            '\$${item.totalPrice.toStringAsFixed(0)}',
-            style: AppTextStyles.bodyMedium.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildPriceRow(String label, String value, {bool isTotal = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -416,6 +449,40 @@ class _CheckoutPageState extends State<CheckoutPage> {
     );
   }
 
+  Widget _buildSection({required String title, required Widget child}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: AppTextStyles.titleMedium.copyWith(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
+        ),
+        const SizedBox(height: 12),
+        child,
+      ],
+    );
+  }
+
+  bool _canPlaceOrder() {
+    return _selectedAddress != null && _selectedPaymentMethod != null;
+  }
+
+  void _placeOrder() {
+    // TODO: Implement place order functionality
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.orderPlacedSuccessfully),
+        backgroundColor: AppColors.success,
+      ),
+    );
+
+    // Navigate back to home or orders page
+    Navigator.popUntil(context, (route) => route.isFirst);
+  }
+
   void _selectAddress() async {
     final result = await Navigator.push(
       context,
@@ -445,72 +512,4 @@ class _CheckoutPageState extends State<CheckoutPage> {
       });
     }
   }
-
-  bool _canPlaceOrder() {
-    return _selectedAddress != null && _selectedPaymentMethod != null;
-  }
-
-  void _placeOrder() {
-    // TODO: Implement place order functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.orderPlacedSuccessfully),
-        backgroundColor: AppColors.success,
-      ),
-    );
-
-    // Navigate back to home or orders page
-    Navigator.popUntil(context, (route) => route.isFirst);
-  }
-}
-
-// Data Models
-// class CartItem {
-//   final Product product;
-//   final String selectedSize;
-//   final String selectedColor;
-//   int quantity;
-
-//   CartItem({
-//     required this.product,
-//     required this.selectedSize,
-//     required this.selectedColor,
-//     required this.quantity,
-//   });
-
-//   double get totalPrice => product.price * quantity;
-// }
-
-class Address {
-  final String id;
-  final String name;
-  final String address;
-  final String phone;
-  final bool isDefault;
-
-  Address({
-    required this.id,
-    required this.name,
-    required this.address,
-    required this.phone,
-    required this.isDefault,
-  });
-}
-
-enum PaymentType { card, wallet, cash }
-
-class PaymentMethod {
-  final String id;
-  final PaymentType type;
-  final String displayName;
-  final String details;
-  final bool isDefault;
-
-  PaymentMethod({
-    required this.id,
-    required this.type,
-    required this.displayName,
-    required this.details,
-    required this.isDefault,
-  });
 }

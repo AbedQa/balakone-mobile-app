@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+import '../../../../core/models/category.dart';
+import '../../../../core/models/product.dart';
+import '../../../../core/services/mock_data_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/category_chip.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/product_card.dart';
-import '../../../../core/widgets/category_chip.dart';
-import '../../../../core/models/product.dart';
-import '../../../../core/models/category.dart';
-import '../../../../core/services/mock_data_service.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../product/presentation/pages/product_details_page.dart';
 import 'filters_page.dart';
 
@@ -25,140 +26,6 @@ class _SearchPageState extends State<SearchPage> {
   List<Category> _categories = [];
   String _selectedCategoryId = '1';
   bool _isSearching = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadData();
-  }
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _loadData() {
-    setState(() {
-      _allProducts = MockDataService.getProducts();
-      _filteredProducts = _allProducts;
-      _categories = MockDataService.getCategories();
-    });
-  }
-
-  void _onSearchChanged(String query) {
-    setState(() {
-      _isSearching = query.isNotEmpty;
-      if (query.isEmpty) {
-        _filteredProducts = _allProducts;
-      } else {
-        _filteredProducts = _allProducts.where((product) {
-          return product.name.toLowerCase().contains(query.toLowerCase()) ||
-              product.brand.toLowerCase().contains(query.toLowerCase()) ||
-              product.category.toLowerCase().contains(query.toLowerCase()) ||
-              product.tags.any(
-                  (tag) => tag.toLowerCase().contains(query.toLowerCase()));
-        }).toList();
-      }
-    });
-  }
-
-  void _onCategorySelected(String categoryId) {
-    setState(() {
-      _selectedCategoryId = categoryId;
-      _categories = _categories.map((category) {
-        return category.copyWith(
-          isSelected: category.id == categoryId,
-        );
-      }).toList();
-
-      // Apply category filter
-      if (categoryId == '1') {
-        // All
-        _filteredProducts = _isSearching ? _filteredProducts : _allProducts;
-      } else {
-        final categoryMap = {
-          '2': 'Men',
-          '3': 'Women',
-          '4': 'Kids',
-          '5': 'Electronics',
-        };
-        final categoryName = categoryMap[categoryId];
-        if (categoryName != null) {
-          _filteredProducts = _allProducts
-              .where((product) => product.category == categoryName)
-              .toList();
-        }
-      }
-    });
-  }
-
-  void _onProductFavoriteToggle(Product product) {
-    setState(() {
-      final index = _filteredProducts.indexWhere((p) => p.id == product.id);
-      if (index != -1) {
-        _filteredProducts[index] =
-            product.copyWith(isFavorite: !product.isFavorite);
-      }
-
-      // Also update in all products
-      final allIndex = _allProducts.indexWhere((p) => p.id == product.id);
-      if (allIndex != -1) {
-        _allProducts[allIndex] =
-            product.copyWith(isFavorite: !product.isFavorite);
-      }
-    });
-  }
-
-  Future<void> _openFilters() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const FiltersPage(),
-      ),
-    );
-
-    if (result != null) {
-      // Apply filters from result
-      _applyFilters(result);
-    }
-  }
-
-  void _applyFilters(Map<String, dynamic> filters) {
-    setState(() {
-      _filteredProducts = _allProducts.where((product) {
-        // Category filter
-        if (filters['category'] != null && filters['category'] != 'All') {
-          if (product.category != filters['category']) return false;
-        }
-
-        // Price range filter
-        if (filters['minPrice'] != null && product.price < filters['minPrice'])
-          return false;
-        if (filters['maxPrice'] != null && product.price > filters['maxPrice'])
-          return false;
-
-        // Brand filter
-        if (filters['brands'] != null && filters['brands'].isNotEmpty) {
-          if (!filters['brands'].contains(product.brand)) return false;
-        }
-
-        // Size filter
-        if (filters['sizes'] != null && filters['sizes'].isNotEmpty) {
-          if (!product.sizes.any((size) => filters['sizes'].contains(size)))
-            return false;
-        }
-
-        // Color filter
-        if (filters['colors'] != null && filters['colors'].isNotEmpty) {
-          if (!product.colors.any((color) => filters['colors'].contains(color)))
-            return false;
-        }
-
-        return true;
-      }).toList();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -321,5 +188,139 @@ class _SearchPageState extends State<SearchPage> {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  void _applyFilters(Map<String, dynamic> filters) {
+    setState(() {
+      _filteredProducts = _allProducts.where((product) {
+        // Category filter
+        if (filters['category'] != null && filters['category'] != 'All') {
+          if (product.category != filters['category']) return false;
+        }
+
+        // Price range filter
+        if (filters['minPrice'] != null && product.price < filters['minPrice'])
+          return false;
+        if (filters['maxPrice'] != null && product.price > filters['maxPrice'])
+          return false;
+
+        // Brand filter
+        if (filters['brands'] != null && filters['brands'].isNotEmpty) {
+          if (!filters['brands'].contains(product.brand)) return false;
+        }
+
+        // Size filter
+        if (filters['sizes'] != null && filters['sizes'].isNotEmpty) {
+          if (!product.sizes.any((size) => filters['sizes'].contains(size)))
+            return false;
+        }
+
+        // Color filter
+        if (filters['colors'] != null && filters['colors'].isNotEmpty) {
+          if (!product.colors.any((color) => filters['colors'].contains(color)))
+            return false;
+        }
+
+        return true;
+      }).toList();
+    });
+  }
+
+  void _loadData() {
+    setState(() {
+      _allProducts = MockDataService.getProducts();
+      _filteredProducts = _allProducts;
+      _categories = MockDataService.getCategories();
+    });
+  }
+
+  void _onCategorySelected(String categoryId) {
+    setState(() {
+      _selectedCategoryId = categoryId;
+      _categories = _categories.map((category) {
+        return category.copyWith(
+          isSelected: category.id == categoryId,
+        );
+      }).toList();
+
+      // Apply category filter
+      if (categoryId == '1') {
+        // All
+        _filteredProducts = _isSearching ? _filteredProducts : _allProducts;
+      } else {
+        final categoryMap = {
+          '2': 'Men',
+          '3': 'Women',
+          '4': 'Kids',
+          '5': 'Electronics',
+        };
+        final categoryName = categoryMap[categoryId];
+        if (categoryName != null) {
+          _filteredProducts = _allProducts
+              .where((product) => product.category == categoryName)
+              .toList();
+        }
+      }
+    });
+  }
+
+  void _onProductFavoriteToggle(Product product) {
+    setState(() {
+      final index = _filteredProducts.indexWhere((p) => p.id == product.id);
+      if (index != -1) {
+        _filteredProducts[index] =
+            product.copyWith(isFavorite: !product.isFavorite);
+      }
+
+      // Also update in all products
+      final allIndex = _allProducts.indexWhere((p) => p.id == product.id);
+      if (allIndex != -1) {
+        _allProducts[allIndex] =
+            product.copyWith(isFavorite: !product.isFavorite);
+      }
+    });
+  }
+
+  void _onSearchChanged(String query) {
+    setState(() {
+      _isSearching = query.isNotEmpty;
+      if (query.isEmpty) {
+        _filteredProducts = _allProducts;
+      } else {
+        _filteredProducts = _allProducts.where((product) {
+          return product.name.toLowerCase().contains(query.toLowerCase()) ||
+              product.brand.toLowerCase().contains(query.toLowerCase()) ||
+              product.category.toLowerCase().contains(query.toLowerCase()) ||
+              product.tags.any(
+                  (tag) => tag.toLowerCase().contains(query.toLowerCase()));
+        }).toList();
+      }
+    });
+  }
+
+  Future<void> _openFilters() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FiltersPage(),
+      ),
+    );
+
+    if (result != null) {
+      // Apply filters from result
+      _applyFilters(result);
+    }
   }
 }

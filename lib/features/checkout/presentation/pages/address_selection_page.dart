@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'checkout_page.dart';
 
 class AddressSelectionPage extends StatefulWidget {
@@ -16,35 +17,6 @@ class AddressSelectionPage extends StatefulWidget {
 class _AddressSelectionPageState extends State<AddressSelectionPage> {
   List<Address> _addresses = [];
   Address? _selectedAddress;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadAddresses();
-  }
-
-  void _loadAddresses() {
-    // Mock addresses - in real app, this would come from a service
-    setState(() {
-      _addresses = [
-        Address(
-          id: '1',
-          name: 'John Doe',
-          address: '123 Main Street, Apartment 4B\nNew York, NY 10001',
-          phone: '+1 (555) 123-4567',
-          isDefault: true,
-        ),
-        Address(
-          id: '2',
-          name: 'John Doe',
-          address: '456 Oak Avenue, Unit 12\nBrooklyn, NY 11201',
-          phone: '+1 (555) 987-6543',
-          isDefault: false,
-        ),
-      ];
-      _selectedAddress = _addresses.firstWhere((addr) => addr.isDefault);
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +59,7 @@ class _AddressSelectionPageState extends State<AddressSelectionPage> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Theme.of(context).scaffoldBackgroundColor,
-                border: Border(
+                border: const Border(
                   top: BorderSide(color: AppColors.border),
                 ),
               ),
@@ -102,37 +74,18 @@ class _AddressSelectionPageState extends State<AddressSelectionPage> {
     );
   }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.location_off_outlined,
-            size: 80,
-            color: AppColors.textSecondary,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.noAddressesFound,
-            style: AppTextStyles.titleLarge.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.addYourFirstAddress,
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          CustomButton(
-            text: l10n.addNewAddress,
-            onPressed: _addNewAddress,
-          ),
-        ],
+  @override
+  void initState() {
+    super.initState();
+    _loadAddresses();
+  }
+
+  void _addNewAddress() {
+    // TODO: Navigate to add new address page
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.addNewAddress),
+        backgroundColor: AppColors.primary,
       ),
     );
   }
@@ -256,22 +209,37 @@ class _AddressSelectionPageState extends State<AddressSelectionPage> {
     );
   }
 
-  void _addNewAddress() {
-    // TODO: Navigate to add new address page
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.addNewAddress),
-        backgroundColor: AppColors.primary,
-      ),
-    );
-  }
-
-  void _editAddress(Address address) {
-    // TODO: Navigate to edit address page
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.editAddress),
-        backgroundColor: AppColors.primary,
+  Widget _buildEmptyState(AppLocalizations l10n) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(
+            Icons.location_off_outlined,
+            size: 80,
+            color: AppColors.textSecondary,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.noAddressesFound,
+            style: AppTextStyles.titleLarge.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.addYourFirstAddress,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textSecondary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          CustomButton(
+            text: l10n.addNewAddress,
+            onPressed: _addNewAddress,
+          ),
+        ],
       ),
     );
   }
@@ -308,6 +276,45 @@ class _AddressSelectionPageState extends State<AddressSelectionPage> {
     );
   }
 
+  void _editAddress(Address address) {
+    // TODO: Navigate to edit address page
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.editAddress),
+        backgroundColor: AppColors.primary,
+      ),
+    );
+  }
+
+  void _loadAddresses() {
+    // Mock addresses - in real app, this would come from a service
+    setState(() {
+      _addresses = [
+        Address(
+          id: '1',
+          name: 'John Doe',
+          address: '123 Main Street, Apartment 4B\nNew York, NY 10001',
+          phone: '+1 (555) 123-4567',
+          isDefault: true,
+        ),
+        Address(
+          id: '2',
+          name: 'John Doe',
+          address: '456 Oak Avenue, Unit 12\nBrooklyn, NY 11201',
+          phone: '+1 (555) 987-6543',
+          isDefault: false,
+        ),
+      ];
+      _selectedAddress = _addresses.firstWhere((addr) => addr.isDefault);
+    });
+  }
+
+  void _selectAddress() {
+    if (_selectedAddress != null) {
+      Navigator.pop(context, _selectedAddress);
+    }
+  }
+
   void _setAsDefault(Address address) {
     setState(() {
       _addresses = _addresses.map((addr) {
@@ -320,11 +327,5 @@ class _AddressSelectionPageState extends State<AddressSelectionPage> {
         );
       }).toList();
     });
-  }
-
-  void _selectAddress() {
-    if (_selectedAddress != null) {
-      Navigator.pop(context, _selectedAddress);
-    }
   }
 }

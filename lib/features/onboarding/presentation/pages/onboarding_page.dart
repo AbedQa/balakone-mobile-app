@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../l10n/app_localizations.dart';
+
+class OnboardingContent {
+  final String title;
+  final String description;
+  final String image;
+
+  OnboardingContent({
+    required this.title,
+    required this.description,
+    required this.image,
+  });
+}
 
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({Key? key}) : super(key: key);
@@ -14,56 +27,6 @@ class OnboardingPage extends StatefulWidget {
 class _OnboardingPageState extends State<OnboardingPage> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-
-  List<OnboardingContent> _getOnboardingContent(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return [
-      OnboardingContent(
-        title: l10n.defineYourself,
-        description:
-            'Express your unique style with our curated collection of fashion and lifestyle products.',
-        image: 'assets/images/onboarding_1.png',
-      ),
-      OnboardingContent(
-        title: 'Discover Amazing Products',
-        description:
-            'Browse through thousands of products from top brands and find exactly what you need.',
-        image: 'assets/images/onboarding_2.png',
-      ),
-      OnboardingContent(
-        title: 'Fast & Secure Delivery',
-        description:
-            'Get your orders delivered quickly and safely with our reliable shipping partners.',
-        image: 'assets/images/onboarding_3.png',
-      ),
-    ];
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  void _nextPage() {
-    final content = _getOnboardingContent(context);
-    if (_currentPage < content.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-    } else {
-      _navigateToAuth();
-    }
-  }
-
-  void _skipOnboarding() {
-    _navigateToAuth();
-  }
-
-  void _navigateToAuth() {
-    Navigator.pushReplacementNamed(context, '/auth');
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +98,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   Widget _buildOnboardingPage(OnboardingContent content) {
@@ -230,16 +199,48 @@ class _OnboardingPageState extends State<OnboardingPage> {
       ),
     );
   }
-}
 
-class OnboardingContent {
-  final String title;
-  final String description;
-  final String image;
+  List<OnboardingContent> _getOnboardingContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      OnboardingContent(
+        title: l10n.defineYourself,
+        description:
+            'Express your unique style with our curated collection of fashion and lifestyle products.',
+        image: 'assets/images/onboarding_1.png',
+      ),
+      OnboardingContent(
+        title: 'Discover Amazing Products',
+        description:
+            'Browse through thousands of products from top brands and find exactly what you need.',
+        image: 'assets/images/onboarding_2.png',
+      ),
+      OnboardingContent(
+        title: 'Fast & Secure Delivery',
+        description:
+            'Get your orders delivered quickly and safely with our reliable shipping partners.',
+        image: 'assets/images/onboarding_3.png',
+      ),
+    ];
+  }
 
-  OnboardingContent({
-    required this.title,
-    required this.description,
-    required this.image,
-  });
+  void _navigateToAuth() {
+    Navigator.pushReplacementNamed(context, '/auth');
+  }
+
+  void _nextPage() {
+    final content = _getOnboardingContent(context);
+    if (_currentPage < content.length - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      _navigateToAuth();
+    }
+  }
+
+  void _skipOnboarding() {
+    _navigateToAuth();
+  }
 }

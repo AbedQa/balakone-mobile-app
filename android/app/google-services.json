@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "583845116143",
+    "firebase_url": "https://my-balakoneh-9977-default-rtdb.firebaseio.com",
+    "project_id": "my-balakoneh-9977",
+    "storage_bucket": "my-balakoneh-9977.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:583845116143:android:8baf2048c269da89b3031a",
+        "android_client_info": {
+          "package_name": "com.ecommerce.ecommerce_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAo8YlSJtw1baNAHOJxu074jYMOFn9nexo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:583845116143:android:50406a931f7c5bd9b3031a",
+        "android_client_info": {
+          "package_name": "com.example.ecommerce_admin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAo8YlSJtw1baNAHOJxu074jYMOFn9nexo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:583845116143:android:3863f5fee7df47d6b3031a",
+        "android_client_info": {
+          "package_name": "com.example.ecommerce_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAo8YlSJtw1baNAHOJxu074jYMOFn9nexo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

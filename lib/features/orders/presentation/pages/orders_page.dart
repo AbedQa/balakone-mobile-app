@@ -1,9 +1,50 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'order_details_page.dart';
+
+class Order {
+  final String id;
+  OrderStatus status;
+  final DateTime orderDate;
+  final DateTime? deliveryDate;
+  final double total;
+  final List<OrderItem> items;
+  final String shippingAddress;
+  final String paymentMethod;
+
+  Order({
+    required this.id,
+    required this.status,
+    required this.orderDate,
+    this.deliveryDate,
+    required this.total,
+    required this.items,
+    required this.shippingAddress,
+    required this.paymentMethod,
+  });
+}
+
+class OrderItem {
+  final String productName;
+  final String productImage;
+  final int quantity;
+  final double price;
+  final String size;
+  final String color;
+
+  OrderItem({
+    required this.productName,
+    required this.productImage,
+    required this.quantity,
+    required this.price,
+    required this.size,
+    required this.color,
+  });
+}
 
 class OrdersPage extends StatefulWidget {
   const OrdersPage({Key? key}) : super(key: key);
@@ -12,111 +53,13 @@ class OrdersPage extends StatefulWidget {
   State<OrdersPage> createState() => _OrdersPageState();
 }
 
+// Data Models
+enum OrderStatus { processing, shipped, delivered, cancelled }
+
 class _OrdersPageState extends State<OrdersPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<Order> _orders = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 4, vsync: this);
-    _loadOrders();
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  void _loadOrders() {
-    // Mock orders - in real app, this would come from a service
-    setState(() {
-      _orders = [
-        Order(
-          id: 'ORD-001',
-          status: OrderStatus.delivered,
-          orderDate: DateTime.now().subtract(const Duration(days: 5)),
-          deliveryDate: DateTime.now().subtract(const Duration(days: 2)),
-          total: 1250.0,
-          items: [
-            OrderItem(
-              productName: 'Regular Fit Slogan',
-              productImage:
-                  'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400',
-              quantity: 2,
-              price: 1190.0,
-              size: 'M',
-              color: 'Black',
-            ),
-          ],
-          shippingAddress: '123 Main Street, Apartment 4B\nNew York, NY 10001',
-          paymentMethod: 'Cash on Delivery',
-        ),
-        Order(
-          id: 'ORD-002',
-          status: OrderStatus.shipped,
-          orderDate: DateTime.now().subtract(const Duration(days: 3)),
-          deliveryDate: DateTime.now().add(const Duration(days: 2)),
-          total: 2500.0,
-          items: [
-            OrderItem(
-              productName: 'Classic Denim Jacket',
-              productImage:
-                  'https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=400',
-              quantity: 1,
-              price: 2500.0,
-              size: 'L',
-              color: 'Blue',
-            ),
-          ],
-          shippingAddress: '456 Oak Avenue, Unit 12\nBrooklyn, NY 11201',
-          paymentMethod: 'Cash on Delivery',
-        ),
-        Order(
-          id: 'ORD-003',
-          status: OrderStatus.processing,
-          orderDate: DateTime.now().subtract(const Duration(days: 1)),
-          deliveryDate: DateTime.now().add(const Duration(days: 5)),
-          total: 1800.0,
-          items: [
-            OrderItem(
-              productName: 'Elegant Summer Dress',
-              productImage:
-                  'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400',
-              quantity: 1,
-              price: 1800.0,
-              size: 'M',
-              color: 'Pink',
-            ),
-          ],
-          shippingAddress: '123 Main Street, Apartment 4B\nNew York, NY 10001',
-          paymentMethod: 'Cash on Delivery',
-        ),
-        Order(
-          id: 'ORD-004',
-          status: OrderStatus.cancelled,
-          orderDate: DateTime.now().subtract(const Duration(days: 7)),
-          deliveryDate: null,
-          total: 800.0,
-          items: [
-            OrderItem(
-              productName: 'Kids Colorful T-Shirt',
-              productImage:
-                  'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=400',
-              quantity: 1,
-              price: 800.0,
-              size: '6Y',
-              color: 'Red',
-            ),
-          ],
-          shippingAddress: '123 Main Street, Apartment 4B\nNew York, NY 10001',
-          paymentMethod: 'Cash on Delivery',
-        ),
-      ];
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -182,19 +125,17 @@ class _OrdersPageState extends State<OrdersPage>
     );
   }
 
-  Widget _buildOrdersList(List<Order> orders, AppLocalizations l10n) {
-    if (orders.isEmpty) {
-      return _buildEmptyState(l10n);
-    }
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: orders.length,
-      itemBuilder: (context, index) {
-        final order = orders[index];
-        return _buildOrderCard(order, l10n);
-      },
-    );
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 4, vsync: this);
+    _loadOrders();
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) {
@@ -412,6 +353,21 @@ class _OrdersPageState extends State<OrdersPage>
     );
   }
 
+  Widget _buildOrdersList(List<Order> orders, AppLocalizations l10n) {
+    if (orders.isEmpty) {
+      return _buildEmptyState(l10n);
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: orders.length,
+      itemBuilder: (context, index) {
+        final order = orders[index];
+        return _buildOrderCard(order, l10n);
+      },
+    );
+  }
+
   Widget _buildOrderStatusChip(OrderStatus status, AppLocalizations l10n) {
     Color color;
     String text;
@@ -468,34 +424,6 @@ class _OrdersPageState extends State<OrdersPage>
     );
   }
 
-  List<Order> _getOrdersByStatus(OrderStatus? status) {
-    if (status == null) return _orders;
-    return _orders.where((order) => order.status == status).toList();
-  }
-
-  String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year}';
-  }
-
-  void _viewOrderDetails(Order order) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => OrderDetailsPage(order: order),
-      ),
-    );
-  }
-
-  void _reorder(Order order) {
-    // TODO: Implement reorder functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.itemsAddedToCart),
-        backgroundColor: AppColors.success,
-      ),
-    );
-  }
-
   void _cancelOrder(Order order) {
     showDialog(
       context: context,
@@ -523,47 +451,120 @@ class _OrdersPageState extends State<OrdersPage>
       ),
     );
   }
-}
 
-// Data Models
-enum OrderStatus { processing, shipped, delivered, cancelled }
+  String _formatDate(DateTime date) {
+    return '${date.day}/${date.month}/${date.year}';
+  }
 
-class Order {
-  final String id;
-  OrderStatus status;
-  final DateTime orderDate;
-  final DateTime? deliveryDate;
-  final double total;
-  final List<OrderItem> items;
-  final String shippingAddress;
-  final String paymentMethod;
+  List<Order> _getOrdersByStatus(OrderStatus? status) {
+    if (status == null) return _orders;
+    return _orders.where((order) => order.status == status).toList();
+  }
 
-  Order({
-    required this.id,
-    required this.status,
-    required this.orderDate,
-    this.deliveryDate,
-    required this.total,
-    required this.items,
-    required this.shippingAddress,
-    required this.paymentMethod,
-  });
-}
+  void _loadOrders() {
+    // Mock orders - in real app, this would come from a service
+    setState(() {
+      _orders = [
+        Order(
+          id: 'ORD-001',
+          status: OrderStatus.delivered,
+          orderDate: DateTime.now().subtract(const Duration(days: 5)),
+          deliveryDate: DateTime.now().subtract(const Duration(days: 2)),
+          total: 1250.0,
+          items: [
+            OrderItem(
+              productName: 'Regular Fit Slogan',
+              productImage:
+                  'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400',
+              quantity: 2,
+              price: 1190.0,
+              size: 'M',
+              color: 'Black',
+            ),
+          ],
+          shippingAddress: '123 Main Street, Apartment 4B\nNew York, NY 10001',
+          paymentMethod: 'Cash on Delivery',
+        ),
+        Order(
+          id: 'ORD-002',
+          status: OrderStatus.shipped,
+          orderDate: DateTime.now().subtract(const Duration(days: 3)),
+          deliveryDate: DateTime.now().add(const Duration(days: 2)),
+          total: 2500.0,
+          items: [
+            OrderItem(
+              productName: 'Classic Denim Jacket',
+              productImage:
+                  'https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=400',
+              quantity: 1,
+              price: 2500.0,
+              size: 'L',
+              color: 'Blue',
+            ),
+          ],
+          shippingAddress: '456 Oak Avenue, Unit 12\nBrooklyn, NY 11201',
+          paymentMethod: 'Cash on Delivery',
+        ),
+        Order(
+          id: 'ORD-003',
+          status: OrderStatus.processing,
+          orderDate: DateTime.now().subtract(const Duration(days: 1)),
+          deliveryDate: DateTime.now().add(const Duration(days: 5)),
+          total: 1800.0,
+          items: [
+            OrderItem(
+              productName: 'Elegant Summer Dress',
+              productImage:
+                  'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400',
+              quantity: 1,
+              price: 1800.0,
+              size: 'M',
+              color: 'Pink',
+            ),
+          ],
+          shippingAddress: '123 Main Street, Apartment 4B\nNew York, NY 10001',
+          paymentMethod: 'Cash on Delivery',
+        ),
+        Order(
+          id: 'ORD-004',
+          status: OrderStatus.cancelled,
+          orderDate: DateTime.now().subtract(const Duration(days: 7)),
+          deliveryDate: null,
+          total: 800.0,
+          items: [
+            OrderItem(
+              productName: 'Kids Colorful T-Shirt',
+              productImage:
+                  'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=400',
+              quantity: 1,
+              price: 800.0,
+              size: '6Y',
+              color: 'Red',
+            ),
+          ],
+          shippingAddress: '123 Main Street, Apartment 4B\nNew York, NY 10001',
+          paymentMethod: 'Cash on Delivery',
+        ),
+      ];
+    });
+  }
 
-class OrderItem {
-  final String productName;
-  final String productImage;
-  final int quantity;
-  final double price;
-  final String size;
-  final String color;
+  void _reorder(Order order) {
+    // TODO: Implement reorder functionality
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.itemsAddedToCart),
+        backgroundColor: AppColors.success,
+      ),
+    );
+  }
 
-  OrderItem({
-    required this.productName,
-    required this.productImage,
-    required this.quantity,
-    required this.price,
-    required this.size,
-    required this.color,
-  });
+  void _viewOrderDetails(Order order) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => OrderDetailsPage(order: order),
+      ),
+    );
+  }
 }

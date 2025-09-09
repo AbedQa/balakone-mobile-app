@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class FiltersPage extends StatefulWidget {
   const FiltersPage({Key? key}) : super(key: key);
@@ -162,21 +163,17 @@ class _FiltersPageState extends State<FiltersPage> {
     );
   }
 
-  Widget _buildSection({required String title, required Widget child}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: AppTextStyles.titleMedium.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).textTheme.bodyMedium?.color,
-          ),
-        ),
-        const SizedBox(height: 12),
-        child,
-      ],
-    );
+  void _applyFilters() {
+    final filters = {
+      'category': _selectedCategory,
+      'minPrice': _priceRange.start,
+      'maxPrice': _priceRange.end,
+      'brands': _selectedBrands,
+      'sizes': _selectedSizes,
+      'colors': _selectedColors,
+    };
+
+    Navigator.pop(context, filters);
   }
 
   Widget _buildCategoryFilter() {
@@ -206,79 +203,6 @@ class _FiltersPageState extends State<FiltersPage> {
             child: Text(
               category,
               style: AppTextStyles.bodyMedium.copyWith(
-                color: Theme.of(context).textTheme.bodyMedium?.color,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-              ),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
-  Widget _buildPriceRangeFilter() {
-    return Column(
-      children: [
-        RangeSlider(
-          values: _priceRange,
-          min: 0,
-          max: 5000,
-          divisions: 50,
-          activeColor: AppColors.primary,
-          onChanged: (values) {
-            setState(() {
-              _priceRange = values;
-            });
-          },
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              '\$${_priceRange.start.round()}',
-              style: AppTextStyles.bodyMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.bodyMedium?.color,
-              ),
-            ),
-            Text(
-              '\$${_priceRange.end.round()}',
-              style: AppTextStyles.bodyMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.bodyMedium?.color,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMultiSelectFilter(
-    List<String> options,
-    List<String> selectedOptions,
-    Function(String) onTap,
-  ) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: options.map((option) {
-        final isSelected = selectedOptions.contains(option);
-        return GestureDetector(
-          onTap: () => onTap(option),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color:
-                  isSelected ? AppColors.primary : Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isSelected ? AppColors.primary : AppColors.border,
-              ),
-            ),
-            child: Text(
-              option,
-              style: AppTextStyles.bodySmall.copyWith(
                 color: Theme.of(context).textTheme.bodyMedium?.color,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               ),
@@ -329,6 +253,106 @@ class _FiltersPageState extends State<FiltersPage> {
     );
   }
 
+  Widget _buildMultiSelectFilter(
+    List<String> options,
+    List<String> selectedOptions,
+    Function(String) onTap,
+  ) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: options.map((option) {
+        final isSelected = selectedOptions.contains(option);
+        return GestureDetector(
+          onTap: () => onTap(option),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color:
+                  isSelected ? AppColors.primary : Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isSelected ? AppColors.primary : AppColors.border,
+              ),
+            ),
+            child: Text(
+              option,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildPriceRangeFilter() {
+    return Column(
+      children: [
+        RangeSlider(
+          values: _priceRange,
+          min: 0,
+          max: 5000,
+          divisions: 50,
+          activeColor: AppColors.primary,
+          onChanged: (values) {
+            setState(() {
+              _priceRange = values;
+            });
+          },
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '\$${_priceRange.start.round()}',
+              style: AppTextStyles.bodyMedium.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+              ),
+            ),
+            Text(
+              '\$${_priceRange.end.round()}',
+              style: AppTextStyles.bodyMedium.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSection({required String title, required Widget child}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: AppTextStyles.titleMedium.copyWith(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
+        ),
+        const SizedBox(height: 12),
+        child,
+      ],
+    );
+  }
+
+  void _clearAllFilters() {
+    setState(() {
+      _selectedCategory = 'All';
+      _priceRange = const RangeValues(0, 5000);
+      _selectedBrands.clear();
+      _selectedSizes.clear();
+      _selectedColors.clear();
+    });
+  }
+
   Color _getColorFromName(String colorName) {
     switch (colorName.toLowerCase()) {
       case 'black':
@@ -348,28 +372,5 @@ class _FiltersPageState extends State<FiltersPage> {
       default:
         return Colors.grey;
     }
-  }
-
-  void _clearAllFilters() {
-    setState(() {
-      _selectedCategory = 'All';
-      _priceRange = const RangeValues(0, 5000);
-      _selectedBrands.clear();
-      _selectedSizes.clear();
-      _selectedColors.clear();
-    });
-  }
-
-  void _applyFilters() {
-    final filters = {
-      'category': _selectedCategory,
-      'minPrice': _priceRange.start,
-      'maxPrice': _priceRange.end,
-      'brands': _selectedBrands,
-      'sizes': _selectedSizes,
-      'colors': _selectedColors,
-    };
-
-    Navigator.pop(context, filters);
   }
 }

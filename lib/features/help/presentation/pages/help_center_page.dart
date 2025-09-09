@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'faq_page.dart';
 
 class HelpCenterPage extends StatelessWidget {
@@ -44,111 +45,44 @@ class HelpCenterPage extends StatelessWidget {
     );
   }
 
-  Widget _buildWelcomeSection(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+  Widget _buildContactOption({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: AppColors.primary.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          icon,
+          color: AppColors.primary,
+          size: 20,
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.help_outline,
-                  color: AppColors.white,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.welcomeToHelpCenter,
-                      style: AppTextStyles.titleLarge.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    Text(
-                      l10n.helpCenterDescription,
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
+      title: Text(
+        title,
+        style: AppTextStyles.bodyLarge.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
       ),
-    );
-  }
-
-  Widget _buildQuickHelpSection(BuildContext context, AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.quickHelp,
-          style: AppTextStyles.titleMedium.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+      subtitle: Text(
+        subtitle,
+        style: AppTextStyles.bodyMedium.copyWith(
+          color: AppColors.textSecondary,
         ),
-        const SizedBox(height: 12),
-        _buildHelpCard(
-          context: context,
-          icon: Icons.shopping_bag_outlined,
-          title: l10n.orderHelp,
-          subtitle: l10n.orderHelpDescription,
-          onTap: () {
-            // Navigate to order help
-          },
-        ),
-        const SizedBox(height: 12),
-        _buildHelpCard(
-          context: context,
-          icon: Icons.local_shipping_outlined,
-          title: l10n.shippingHelp,
-          subtitle: l10n.shippingHelpDescription,
-          onTap: () {
-            // Navigate to shipping help
-          },
-        ),
-        const SizedBox(height: 12),
-        _buildHelpCard(
-          context: context,
-          icon: Icons.payment_outlined,
-          title: l10n.paymentHelp,
-          subtitle: l10n.paymentHelpDescription,
-          onTap: () {
-            // Navigate to payment help
-          },
-        ),
-        const SizedBox(height: 12),
-        _buildHelpCard(
-          context: context,
-          icon: Icons.keyboard_return,
-          title: l10n.returnsHelp,
-          subtitle: l10n.returnsHelpDescription,
-          onTap: () {
-            // Navigate to returns help
-          },
-        ),
-      ],
+      ),
+      trailing: const Icon(
+        Icons.arrow_forward_ios,
+        size: 16,
+        color: AppColors.textSecondary,
+      ),
+      onTap: onTap,
     );
   }
 
@@ -194,6 +128,26 @@ class HelpCenterPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildFAQItem({
+    required String question,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      title: Text(
+        question,
+        style: AppTextStyles.bodyLarge.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      trailing: const Icon(
+        Icons.arrow_forward_ios,
+        size: 16,
+        color: AppColors.textSecondary,
+      ),
+      onTap: onTap,
     );
   }
 
@@ -376,64 +330,111 @@ class HelpCenterPage extends StatelessWidget {
     );
   }
 
-  Widget _buildContactOption({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: AppColors.primary.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(8),
+  Widget _buildQuickHelpSection(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.quickHelp,
+          style: AppTextStyles.titleMedium.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        child: Icon(
-          icon,
-          color: AppColors.primary,
-          size: 20,
+        const SizedBox(height: 12),
+        _buildHelpCard(
+          context: context,
+          icon: Icons.shopping_bag_outlined,
+          title: l10n.orderHelp,
+          subtitle: l10n.orderHelpDescription,
+          onTap: () {
+            // Navigate to order help
+          },
         ),
-      ),
-      title: Text(
-        title,
-        style: AppTextStyles.bodyLarge.copyWith(
-          fontWeight: FontWeight.w600,
+        const SizedBox(height: 12),
+        _buildHelpCard(
+          context: context,
+          icon: Icons.local_shipping_outlined,
+          title: l10n.shippingHelp,
+          subtitle: l10n.shippingHelpDescription,
+          onTap: () {
+            // Navigate to shipping help
+          },
         ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: AppTextStyles.bodyMedium.copyWith(
-          color: AppColors.textSecondary,
+        const SizedBox(height: 12),
+        _buildHelpCard(
+          context: context,
+          icon: Icons.payment_outlined,
+          title: l10n.paymentHelp,
+          subtitle: l10n.paymentHelpDescription,
+          onTap: () {
+            // Navigate to payment help
+          },
         ),
-      ),
-      trailing: const Icon(
-        Icons.arrow_forward_ios,
-        size: 16,
-        color: AppColors.textSecondary,
-      ),
-      onTap: onTap,
+        const SizedBox(height: 12),
+        _buildHelpCard(
+          context: context,
+          icon: Icons.keyboard_return,
+          title: l10n.returnsHelp,
+          subtitle: l10n.returnsHelpDescription,
+          onTap: () {
+            // Navigate to returns help
+          },
+        ),
+      ],
     );
   }
 
-  Widget _buildFAQItem({
-    required String question,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      title: Text(
-        question,
-        style: AppTextStyles.bodyLarge.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+  Widget _buildWelcomeSection(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
       ),
-      trailing: const Icon(
-        Icons.arrow_forward_ios,
-        size: 16,
-        color: AppColors.textSecondary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.help_outline,
+                  color: AppColors.white,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.welcomeToHelpCenter,
+                      style: AppTextStyles.titleLarge.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    Text(
+                      l10n.helpCenterDescription,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
-      onTap: onTap,
     );
   }
 }

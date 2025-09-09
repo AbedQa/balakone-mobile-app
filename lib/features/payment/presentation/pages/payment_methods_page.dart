@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/models/payment_method.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'add_edit_payment_method_page.dart';
 
 class PaymentMethodsPage extends StatefulWidget {
@@ -16,37 +17,6 @@ class PaymentMethodsPage extends StatefulWidget {
 
 class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
   List<PaymentMethod> _paymentMethods = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPaymentMethods();
-  }
-
-  void _loadPaymentMethods() {
-    // Mock payment methods - in real app, this would come from a service
-    setState(() {
-      _paymentMethods = [
-        const PaymentMethod(
-          id: '1',
-          type: PaymentType.cashOnDelivery,
-          title: 'Cash on Delivery',
-          isDefault: true,
-        ),
-        // const PaymentMethod(
-        //   id: '2',
-        //   type: PaymentType.creditCard,
-        //   title: 'My Visa Card',
-        //   cardNumber: '1234567890123456',
-        //   cardHolderName: 'John Doe',
-        //   expiryMonth: '12',
-        //   expiryYear: '2025',
-        //   cvv: '123',
-        //   isDefault: false,
-        // ),
-      ];
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +42,12 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
       //   child: const Icon(Icons.add, color: AppColors.white),
       // ),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPaymentMethods();
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) {
@@ -110,17 +86,6 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildPaymentMethodsList(AppLocalizations l10n) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _paymentMethods.length,
-      itemBuilder: (context, index) {
-        final paymentMethod = _paymentMethods[index];
-        return _buildPaymentMethodCard(paymentMethod, l10n);
-      },
     );
   }
 
@@ -292,6 +257,32 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
     );
   }
 
+  Widget _buildPaymentMethodsList(AppLocalizations l10n) {
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _paymentMethods.length,
+      itemBuilder: (context, index) {
+        final paymentMethod = _paymentMethods[index];
+        return _buildPaymentMethodCard(paymentMethod, l10n);
+      },
+    );
+  }
+
+  String _getPaymentMethodDescription(PaymentType type, AppLocalizations l10n) {
+    switch (type) {
+      case PaymentType.cashOnDelivery:
+        return 'Pay with cash when your order is delivered';
+      case PaymentType.paypal:
+        return 'Pay securely with your PayPal account';
+      case PaymentType.applePay:
+        return 'Pay with Touch ID or Face ID';
+      case PaymentType.googlePay:
+        return 'Pay with your Google account';
+      default:
+        return '';
+    }
+  }
+
   IconData _getPaymentMethodIcon(PaymentType type) {
     switch (type) {
       case PaymentType.cashOnDelivery:
@@ -329,19 +320,29 @@ class _PaymentMethodsPageState extends State<PaymentMethodsPage> {
     }
   }
 
-  String _getPaymentMethodDescription(PaymentType type, AppLocalizations l10n) {
-    switch (type) {
-      case PaymentType.cashOnDelivery:
-        return 'Pay with cash when your order is delivered';
-      case PaymentType.paypal:
-        return 'Pay securely with your PayPal account';
-      case PaymentType.applePay:
-        return 'Pay with Touch ID or Face ID';
-      case PaymentType.googlePay:
-        return 'Pay with your Google account';
-      default:
-        return '';
-    }
+  void _loadPaymentMethods() {
+    // Mock payment methods - in real app, this would come from a service
+    setState(() {
+      _paymentMethods = [
+        const PaymentMethod(
+          id: '1',
+          type: PaymentType.cashOnDelivery,
+          title: 'Cash on Delivery',
+          isDefault: true,
+        ),
+        // const PaymentMethod(
+        //   id: '2',
+        //   type: PaymentType.creditCard,
+        //   title: 'My Visa Card',
+        //   cardNumber: '1234567890123456',
+        //   cardHolderName: 'John Doe',
+        //   expiryMonth: '12',
+        //   expiryYear: '2025',
+        //   cvv: '123',
+        //   isDefault: false,
+        // ),
+      ];
+    });
   }
 
   void _navigateToAddEditPaymentMethod({PaymentMethod? paymentMethod}) async {

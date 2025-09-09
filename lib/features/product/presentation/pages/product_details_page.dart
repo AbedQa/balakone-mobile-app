@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
+import '../../../../core/models/product.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
-import '../../../../core/models/product.dart';
+import '../../../../l10n/app_localizations.dart';
+import 'reviews_page.dart';
 
 class ProductDetailsPage extends StatefulWidget {
   final Product product;
@@ -23,44 +25,6 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
   String _selectedColor = '';
   int _quantity = 1;
   bool _isFavorite = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _isFavorite = widget.product.isFavorite;
-    if (widget.product.sizes.isNotEmpty) {
-      _selectedSize = widget.product.sizes.first;
-    }
-    if (widget.product.colors.isNotEmpty) {
-      _selectedColor = widget.product.colors.first;
-    }
-  }
-
-  void _toggleFavorite() {
-    setState(() {
-      _isFavorite = !_isFavorite;
-    });
-  }
-
-  void _addToCart() {
-    // TODO: Implement add to cart functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${widget.product.name} added to cart'),
-        backgroundColor: AppColors.success,
-      ),
-    );
-  }
-
-  void _buyNow() {
-    // TODO: Implement buy now functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Proceeding to checkout for ${widget.product.name}'),
-        backgroundColor: AppColors.primary,
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -194,6 +158,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                         ),
                         const SizedBox(height: 12),
                         _buildQuantitySelector(),
+
+                        const SizedBox(height: 24),
+
+                        // Reviews Section
+                        _buildReviewsSection(),
                       ],
                     ),
                   ),
@@ -207,7 +176,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
-              border: Border(
+              border: const Border(
                 top: BorderSide(color: AppColors.border),
               ),
             ),
@@ -235,65 +204,25 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
   }
 
-  Widget _buildImageSection() {
-    return Container(
-      height: 300,
-      child: PageView.builder(
-        onPageChanged: (index) {
-          setState(() {});
-        },
-        itemCount: widget.product.images.length,
-        itemBuilder: (context, index) {
-          return Container(
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image: NetworkImage(widget.product.images[index]),
-                fit: BoxFit.cover,
-                onError: (exception, stackTrace) {
-                  // Handle image loading error
-                },
-              ),
-            ),
-          );
-        },
-      ),
-    );
+  @override
+  void initState() {
+    super.initState();
+    _isFavorite = widget.product.isFavorite;
+    if (widget.product.sizes.isNotEmpty) {
+      _selectedSize = widget.product.sizes.first;
+    }
+    if (widget.product.colors.isNotEmpty) {
+      _selectedColor = widget.product.colors.first;
+    }
   }
 
-  Widget _buildSizeSelector() {
-    return Wrap(
-      spacing: 8,
-      children: widget.product.sizes.map((size) {
-        final isSelected = _selectedSize == size;
-        return GestureDetector(
-          onTap: () {
-            setState(() {
-              _selectedSize = size;
-            });
-          },
-          child: Container(
-            width: 50,
-            height: 40,
-            decoration: BoxDecoration(
-              color:
-                  isSelected ? AppColors.primary : Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isSelected ? AppColors.primary : AppColors.border,
-              ),
-            ),
-            child: Center(
-              child: Text(
-                size,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: isSelected ? AppColors.white : AppColors.textPrimary,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                ),
-              ),
-            ),
-          ),
-        );
-      }).toList(),
+  void _addToCart() {
+    // TODO: Implement add to cart functionality
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('${widget.product.name} added to cart'),
+        backgroundColor: AppColors.success,
+      ),
     );
   }
 
@@ -340,6 +269,31 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           ),
         );
       }).toList(),
+    );
+  }
+
+  Widget _buildImageSection() {
+    return SizedBox(
+      height: 300,
+      child: PageView.builder(
+        onPageChanged: (index) {
+          setState(() {});
+        },
+        itemCount: widget.product.images.length,
+        itemBuilder: (context, index) {
+          return Container(
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: NetworkImage(widget.product.images[index]),
+                fit: BoxFit.cover,
+                onError: (exception, stackTrace) {
+                  // Handle image loading error
+                },
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -397,6 +351,157 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     );
   }
 
+  Widget _buildReviewsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Reviews',
+              style: AppTextStyles.titleMedium.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ReviewsPage(
+                      productId: widget.product.id,
+                      productName: widget.product.name,
+                    ),
+                  ),
+                );
+              },
+              child: Text(
+                'View All (${widget.product.reviewCount})',
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+
+        // Rating summary
+        Row(
+          children: [
+            Row(
+              children: List.generate(5, (index) {
+                if (index < widget.product.rating.floor()) {
+                  return const Icon(
+                    Icons.star,
+                    size: 16,
+                    color: Colors.amber,
+                  );
+                } else if (index < widget.product.rating) {
+                  return const Icon(
+                    Icons.star_half,
+                    size: 16,
+                    color: Colors.amber,
+                  );
+                } else {
+                  return const Icon(
+                    Icons.star_border,
+                    size: 16,
+                    color: Colors.amber,
+                  );
+                }
+              }),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              widget.product.rating.toStringAsFixed(1),
+              style: AppTextStyles.bodyMedium.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              '(${widget.product.reviewCount} reviews)',
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 16),
+
+        // Quick action button
+        SizedBox(
+          width: double.infinity,
+          child: CustomButton(
+            text: 'Write a Review',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ReviewsPage(
+                    productId: widget.product.id,
+                    productName: widget.product.name,
+                  ),
+                ),
+              );
+            },
+            type: ButtonType.outline,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSizeSelector() {
+    return Wrap(
+      spacing: 8,
+      children: widget.product.sizes.map((size) {
+        final isSelected = _selectedSize == size;
+        return GestureDetector(
+          onTap: () {
+            setState(() {
+              _selectedSize = size;
+            });
+          },
+          child: Container(
+            width: 50,
+            height: 40,
+            decoration: BoxDecoration(
+              color:
+                  isSelected ? AppColors.primary : Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isSelected ? AppColors.primary : AppColors.border,
+              ),
+            ),
+            child: Center(
+              child: Text(
+                size,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: isSelected ? AppColors.white : AppColors.textPrimary,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                ),
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  void _buyNow() {
+    // TODO: Implement buy now functionality
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Proceeding to checkout for ${widget.product.name}'),
+        backgroundColor: AppColors.primary,
+      ),
+    );
+  }
+
   Color _getColorFromName(String colorName) {
     switch (colorName.toLowerCase()) {
       case 'black':
@@ -416,5 +521,11 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       default:
         return Colors.grey;
     }
+  }
+
+  void _toggleFavorite() {
+    setState(() {
+      _isFavorite = !_isFavorite;
+    });
   }
 }

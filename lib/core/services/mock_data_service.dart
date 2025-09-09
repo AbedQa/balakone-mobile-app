@@ -1,42 +1,42 @@
-import '../models/product.dart';
 import '../models/category.dart';
+import '../models/product.dart';
 
 class MockDataService {
   static List<Category> getCategories() {
     return [
-      const Category(
+      Category(
         id: '1',
         name: 'All',
-        imageUrl: '',
-        productCount: 150,
+        imageUrl: 'https://via.placeholder.com/100',
+        productCount: 6,
         isSelected: true,
       ),
-      const Category(
+      Category(
         id: '2',
         name: 'Men',
-        imageUrl: '',
-        productCount: 45,
+        imageUrl: 'https://via.placeholder.com/100',
+        productCount: 2,
         isSelected: false,
       ),
-      const Category(
+      Category(
         id: '3',
         name: 'Women',
-        imageUrl: '',
-        productCount: 60,
+        imageUrl: 'https://via.placeholder.com/100',
+        productCount: 2,
         isSelected: false,
       ),
-      const Category(
+      Category(
         id: '4',
         name: 'Kids',
-        imageUrl: '',
-        productCount: 25,
+        imageUrl: 'https://via.placeholder.com/100',
+        productCount: 1,
         isSelected: false,
       ),
-      const Category(
+      Category(
         id: '5',
         name: 'Electronics',
-        imageUrl: '',
-        productCount: 20,
+        imageUrl: 'https://via.placeholder.com/100',
+        productCount: 1,
         isSelected: false,
       ),
     ];
@@ -44,153 +44,121 @@ class MockDataService {
 
   static List<Product> getProducts() {
     return [
-      const Product(
+      Product(
         id: '1',
-        name: 'Regular Fit Slogan',
-        description: 'Comfortable regular fit t-shirt with modern design',
-        price: 1190,
-        imageUrl:
-            'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400',
-        images: [
-          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400',
-          'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=400',
-        ],
-        category: 'Men',
-        brand: 'Nike',
+        name: 'Classic T-Shirt',
+        description: 'Comfortable cotton t-shirt for everyday wear',
+        price: 29.99,
+        imageUrl: 'https://via.placeholder.com/300x400',
+        images: ['https://via.placeholder.com/300x400'],
+        category: '2',
+        brand: 'Fashion Brand',
         sizes: ['S', 'M', 'L', 'XL'],
         colors: ['Black', 'White', 'Blue'],
         rating: 4.5,
         reviewCount: 128,
         isInStock: true,
         isFavorite: false,
-        tags: ['casual', 'cotton', 'comfortable'],
+        tags: ['casual', 'cotton', 'basic'],
       ),
-      const Product(
+      Product(
         id: '2',
-        name: 'Classic Denim Jacket',
-        description: 'Timeless denim jacket perfect for any season',
-        price: 2500,
-        imageUrl:
-            'https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=400',
-        images: [
-          'https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=400',
-          'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400',
-        ],
-        category: 'Men',
-        brand: 'Levi\'s',
-        sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-        colors: ['Blue', 'Black'],
-        rating: 4.8,
-        reviewCount: 89,
-        isInStock: true,
-        isFavorite: true,
-        tags: ['denim', 'jacket', 'classic'],
-      ),
-      const Product(
-        id: '3',
-        name: 'Elegant Summer Dress',
-        description: 'Light and breezy dress perfect for summer days',
-        price: 1800,
-        imageUrl:
-            'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400',
-        images: [
-          'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400',
-          'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=400',
-        ],
-        category: 'Women',
-        brand: 'Zara',
+        name: 'Elegant Dress',
+        description: 'Beautiful dress perfect for special occasions',
+        price: 89.99,
+        imageUrl: 'https://via.placeholder.com/300x400',
+        images: ['https://via.placeholder.com/300x400'],
+        category: '3',
+        brand: 'Style Co',
         sizes: ['XS', 'S', 'M', 'L'],
-        colors: ['Pink', 'White', 'Yellow'],
-        rating: 4.3,
-        reviewCount: 156,
+        colors: ['Red', 'Black', 'Navy'],
+        rating: 4.8,
+        reviewCount: 95,
         isInStock: true,
         isFavorite: false,
-        tags: ['dress', 'summer', 'elegant'],
+        tags: ['elegant', 'formal', 'dress'],
       ),
-      const Product(
-        id: '4',
-        name: 'Kids Colorful T-Shirt',
-        description: 'Fun and colorful t-shirt for active kids',
-        price: 800,
-        imageUrl:
-            'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=400',
-        images: [
-          'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=400',
-        ],
-        category: 'Kids',
-        brand: 'H&M',
-        sizes: ['4Y', '6Y', '8Y', '10Y'],
-        colors: ['Red', 'Blue', 'Green', 'Yellow'],
-        rating: 4.6,
+      Product(
+        id: '3',
+        name: 'Kids Play Set',
+        description: 'Fun and colorful play set for kids',
+        price: 45.99,
+        imageUrl: 'https://via.placeholder.com/300x400',
+        images: ['https://via.placeholder.com/300x400'],
+        category: '4',
+        brand: 'Kids World',
+        sizes: ['2T', '3T', '4T', '5T'],
+        colors: ['Blue', 'Pink', 'Green'],
+        rating: 4.3,
         reviewCount: 67,
         isInStock: true,
         isFavorite: false,
-        tags: ['kids', 'colorful', 'cotton'],
+        tags: ['kids', 'play', 'colorful'],
       ),
-      const Product(
-        id: '5',
+      Product(
+        id: '4',
         name: 'Wireless Headphones',
         description: 'High-quality wireless headphones with noise cancellation',
-        price: 3500,
-        imageUrl:
-            'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400',
-        images: [
-          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400',
-          'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=400',
-        ],
-        category: 'Electronics',
-        brand: 'Sony',
-        sizes: [],
-        colors: ['Black', 'White', 'Blue'],
+        price: 199.99,
+        imageUrl: 'https://via.placeholder.com/300x400',
+        images: ['https://via.placeholder.com/300x400'],
+        category: '5',
+        brand: 'TechPro',
+        sizes: ['One Size'],
+        colors: ['Black', 'White', 'Silver'],
         rating: 4.7,
         reviewCount: 234,
-        isInStock: false,
-        isFavorite: true,
-        tags: ['electronics', 'headphones', 'wireless'],
-      ),
-      const Product(
-        id: '6',
-        name: 'Sport Running Shoes',
-        description: 'Comfortable running shoes for daily workouts',
-        price: 4200,
-        imageUrl:
-            'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400',
-        images: [
-          'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400',
-          'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400',
-        ],
-        category: 'Men',
-        brand: 'Adidas',
-        sizes: ['7', '8', '9', '10', '11', '12'],
-        colors: ['Black', 'White', 'Red'],
-        rating: 4.9,
-        reviewCount: 189,
         isInStock: true,
         isFavorite: false,
-        tags: ['shoes', 'running', 'sport'],
+        tags: ['wireless', 'headphones', 'tech'],
+      ),
+      Product(
+        id: '5',
+        name: 'Denim Jeans',
+        description: 'Classic denim jeans with perfect fit',
+        price: 59.99,
+        imageUrl: 'https://via.placeholder.com/300x400',
+        images: ['https://via.placeholder.com/300x400'],
+        category: '2',
+        brand: 'Denim Co',
+        sizes: ['28', '30', '32', '34', '36'],
+        colors: ['Blue', 'Black', 'Light Blue'],
+        rating: 4.4,
+        reviewCount: 156,
+        isInStock: true,
+        isFavorite: false,
+        tags: ['denim', 'jeans', 'casual'],
+      ),
+      Product(
+        id: '6',
+        name: 'Summer Blouse',
+        description: 'Light and airy blouse perfect for summer',
+        price: 39.99,
+        imageUrl: 'https://via.placeholder.com/300x400',
+        images: ['https://via.placeholder.com/300x400'],
+        category: '3',
+        brand: 'Summer Style',
+        sizes: ['XS', 'S', 'M', 'L'],
+        colors: ['White', 'Yellow', 'Coral'],
+        rating: 4.6,
+        reviewCount: 89,
+        isInStock: true,
+        isFavorite: false,
+        tags: ['summer', 'blouse', 'light'],
       ),
     ];
   }
 
   static List<Product> getProductsByCategory(String categoryId) {
     final allProducts = getProducts();
+    if (allProducts.isEmpty) return [];
     if (categoryId == '1') {
       // All
       return allProducts;
     }
 
-    final categoryMap = {
-      '2': 'Men',
-      '3': 'Women',
-      '4': 'Kids',
-      '5': 'Electronics',
-    };
-
-    final categoryName = categoryMap[categoryId];
-    if (categoryName == null) return allProducts;
-
     return allProducts
-        .where((product) => product.category == categoryName)
+        .where((product) => product.category == categoryId)
         .toList();
   }
 }

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/models/address.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_text_field.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class AddEditAddressPage extends StatefulWidget {
   final Address? address;
@@ -58,42 +59,6 @@ class _AddEditAddressPageState extends State<AddEditAddressPage> {
     'Jawa',
     'Qatraneh',
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.address != null) {
-      _populateFields();
-    }
-  }
-
-  void _populateFields() {
-    final address = widget.address!;
-    _titleController.text = address.title;
-    _fullNameController.text = address.fullName;
-    _phoneController.text = address.phoneNumber;
-    _addressLine1Controller.text = address.addressLine1;
-    _addressLine2Controller.text = address.addressLine2 ?? '';
-    _selectedCity = address.city;
-    _stateController.text = address.state;
-    _postalCodeController.text = address.postalCode;
-    _selectedCountry = address.country;
-    _instructionsController.text = address.instructions ?? '';
-    _isDefault = address.isDefault;
-  }
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _fullNameController.dispose();
-    _phoneController.dispose();
-    _addressLine1Controller.dispose();
-    _addressLine2Controller.dispose();
-    _stateController.dispose();
-    _postalCodeController.dispose();
-    _instructionsController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -448,6 +413,68 @@ class _AddEditAddressPageState extends State<AddEditAddressPage> {
     );
   }
 
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _fullNameController.dispose();
+    _phoneController.dispose();
+    _addressLine1Controller.dispose();
+    _addressLine2Controller.dispose();
+    _stateController.dispose();
+    _postalCodeController.dispose();
+    _instructionsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.address != null) {
+      _populateFields();
+    }
+  }
+
+  void _deleteAddress(AppLocalizations l10n) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteAddress),
+        content: Text(l10n.deleteAddressConfirmation),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pop(context, true); // Return true to indicate deletion
+            },
+            child: Text(
+              l10n.delete,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _populateFields() {
+    final address = widget.address!;
+    _titleController.text = address.title;
+    _fullNameController.text = address.fullName;
+    _phoneController.text = address.phoneNumber;
+    _addressLine1Controller.text = address.addressLine1;
+    _addressLine2Controller.text = address.addressLine2 ?? '';
+    _selectedCity = address.city;
+    _stateController.text = address.state;
+    _postalCodeController.text = address.postalCode;
+    _selectedCountry = address.country;
+    _instructionsController.text = address.instructions ?? '';
+    _isDefault = address.isDefault;
+  }
+
   void _saveAddress() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -513,31 +540,5 @@ class _AddEditAddressPageState extends State<AddEditAddressPage> {
         _isLoading = false;
       });
     }
-  }
-
-  void _deleteAddress(AppLocalizations l10n) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteAddress),
-        content: Text(l10n.deleteAddressConfirmation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context, true); // Return true to indicate deletion
-            },
-            child: Text(
-              l10n.delete,
-              style: const TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

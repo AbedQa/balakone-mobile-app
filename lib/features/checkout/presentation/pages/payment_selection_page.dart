@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'checkout_page.dart';
 
 class PaymentSelectionPage extends StatefulWidget {
@@ -16,28 +17,6 @@ class PaymentSelectionPage extends StatefulWidget {
 class _PaymentSelectionPageState extends State<PaymentSelectionPage> {
   List<PaymentMethod> _paymentMethods = [];
   PaymentMethod? _selectedPaymentMethod;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadPaymentMethods();
-  }
-
-  void _loadPaymentMethods() {
-    // Only cash on delivery available
-    setState(() {
-      _paymentMethods = [
-        PaymentMethod(
-          id: '1',
-          type: PaymentType.cash,
-          displayName: 'Cash on Delivery',
-          details: 'Pay when you receive your order',
-          isDefault: true,
-        ),
-      ];
-      _selectedPaymentMethod = _paymentMethods.first;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +58,12 @@ class _PaymentSelectionPageState extends State<PaymentSelectionPage> {
         ],
       ),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPaymentMethods();
   }
 
   Widget _buildPaymentMethodCard(
@@ -195,6 +180,22 @@ class _PaymentSelectionPageState extends State<PaymentSelectionPage> {
           ),
         );
     }
+  }
+
+  void _loadPaymentMethods() {
+    // Only cash on delivery available
+    setState(() {
+      _paymentMethods = [
+        PaymentMethod(
+          id: '1',
+          type: PaymentType.cash,
+          displayName: 'Cash on Delivery',
+          details: 'Pay when you receive your order',
+          isDefault: true,
+        ),
+      ];
+      _selectedPaymentMethod = _paymentMethods.first;
+    });
   }
 
   void _selectPaymentMethod() {

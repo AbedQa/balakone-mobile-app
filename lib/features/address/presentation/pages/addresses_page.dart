@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
+
 import '../../../../core/models/address.dart';
+import '../../../../core/providers/firebase_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'add_edit_address_page.dart';
 
 class AddressesPage extends StatefulWidget {
-  const AddressesPage({Key? key}) : super(key: key);
+  const AddressesPage({super.key});
 
   @override
   State<AddressesPage> createState() => _AddressesPageState();
@@ -16,119 +19,54 @@ class AddressesPage extends StatefulWidget {
 
 class _AddressesPageState extends State<AddressesPage> {
   List<Address> _addresses = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadAddresses();
-  }
-
-  void _loadAddresses() {
-    // Mock addresses - in real app, this would come from a service
-    setState(() {
-      _addresses = [
-        const Address(
-          id: '1',
-          title: 'Home',
-          fullName: 'John Doe',
-          phoneNumber: '+1234567890',
-          addressLine1: '123 Main Street',
-          addressLine2: 'Apt 4B',
-          city: 'New York',
-          state: 'NY',
-          postalCode: '10001',
-          country: 'United States',
-          isDefault: true,
-          instructions: 'Leave at front door',
-        ),
-        const Address(
-          id: '2',
-          title: 'Work',
-          fullName: 'John Doe',
-          phoneNumber: '+1234567890',
-          addressLine1: '456 Business Ave',
-          city: 'New York',
-          state: 'NY',
-          postalCode: '10002',
-          country: 'United States',
-          isDefault: false,
-        ),
-      ];
-    });
-  }
+  bool _isLoading = true;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: CustomAppBar(
-        title: l10n.addresses,
-      ),
-      body: _addresses.isEmpty
-          ? _buildEmptyState(l10n)
-          : _buildAddressesList(l10n),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _navigateToAddEditAddress(),
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: AppColors.white),
-      ),
-    );
-  }
+    return Consumer<FirebaseProvider>(
+      builder: (context, firebaseProvider, child) {
+        // If user is not authenticated, show empty state
+        if (!firebaseProvider.isAuthenticated) {
+          return Scaffold(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            appBar: CustomAppBar(title: l10n.addresses),
+            body: _buildEmptyState(l10n),
+          );
+        }
 
-  Widget _buildEmptyState(AppLocalizations l10n) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.location_on_outlined,
-              size: 80,
-              color: AppColors.textSecondary.withOpacity(0.5),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              l10n.noAddresses,
-              style: AppTextStyles.headlineSmall.copyWith(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).textTheme.bodyMedium?.color,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.noAddressesMessage,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            CustomButton(
-              text: l10n.addYourFirstAddress,
-              onPressed: () => _navigateToAddEditAddress(),
-              width: 200,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAddressesList(AppLocalizations l10n) {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _addresses.length,
-      itemBuilder: (context, index) {
-        final address = _addresses[index];
-        return _buildAddressCard(address, l10n);
+        return Scaffold(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          appBar: CustomAppBar(
+            title: l10n.addresses,
+          ),
+          body: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _addresses.isEmpty
+                  ? _buildEmptyState(l10n)
+                  : _buildAddressesList(l10n, firebaseProvider),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () => _navigateToAddEditAddress(firebaseProvider),
+            backgroundColor: AppColors.primary,
+            child: const Icon(Icons.add, color: AppColors.white),
+          ),
+        );
       },
     );
   }
 
-  Widget _buildAddressCard(Address address, AppLocalizations l10n) {
+  @override
+  void initState() {
+    super.initState();
+    // Use post-frame callback to avoid setState during build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadAddresses();
+    });
+  }
+
+  Widget _buildAddressCard(Address address, AppLocalizations l10n,
+      FirebaseProvider firebaseProvider) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -243,8 +181,8 @@ class _AddressesPageState extends State<AddressesPage> {
                 Expanded(
                   child: CustomButton(
                     text: l10n.editAddress,
-                    onPressed: () =>
-                        _navigateToAddEditAddress(address: address),
+                    onPressed: () => _navigateToAddEditAddress(firebaseProvider,
+                        address: address),
                     type: ButtonType.outline,
                     height: 40,
                   ),
@@ -254,13 +192,14 @@ class _AddressesPageState extends State<AddressesPage> {
                   Expanded(
                     child: CustomButton(
                       text: l10n.makeDefault,
-                      onPressed: () => _setAsDefault(address),
+                      onPressed: () => _setAsDefault(address, firebaseProvider),
                       height: 40,
                     ),
                   ),
                 const SizedBox(width: 12),
                 IconButton(
-                  onPressed: () => _deleteAddress(address, l10n),
+                  onPressed: () =>
+                      _deleteAddress(address, l10n, firebaseProvider),
                   icon: const Icon(
                     Icons.delete_outline,
                     color: AppColors.error,
@@ -274,7 +213,143 @@ class _AddressesPageState extends State<AddressesPage> {
     );
   }
 
-  void _navigateToAddEditAddress({Address? address}) async {
+  Widget _buildAddressesList(
+      AppLocalizations l10n, FirebaseProvider firebaseProvider) {
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _addresses.length,
+      itemBuilder: (context, index) {
+        final address = _addresses[index];
+        return _buildAddressCard(address, l10n, firebaseProvider);
+      },
+    );
+  }
+
+  Widget _buildEmptyState(AppLocalizations l10n) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.location_on_outlined,
+              size: 80,
+              color: AppColors.textSecondary.withOpacity(0.5),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.noAddresses,
+              style: AppTextStyles.headlineSmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).textTheme.bodyMedium?.color,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.noAddressesMessage,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            CustomButton(
+              text: l10n.addYourFirstAddress,
+              onPressed: () => _navigateToAddEditAddress(
+                  Provider.of<FirebaseProvider>(context, listen: false)),
+              width: 200,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _deleteAddress(Address address, AppLocalizations l10n,
+      FirebaseProvider firebaseProvider) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteAddress),
+        content: Text(l10n.deleteAddressConfirmation),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+
+              try {
+                await firebaseProvider.deleteAddress(address.id);
+                setState(() {
+                  _addresses.removeWhere((a) => a.id == address.id);
+                });
+
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.addressDeleted),
+                      backgroundColor: AppColors.success,
+                    ),
+                  );
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Error deleting address: $e'),
+                      backgroundColor: AppColors.error,
+                    ),
+                  );
+                }
+              }
+            },
+            child: Text(
+              l10n.delete,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _loadAddresses() async {
+    final firebaseProvider =
+        Provider.of<FirebaseProvider>(context, listen: false);
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    // Only load addresses if user is authenticated
+    if (firebaseProvider.isAuthenticated) {
+      try {
+        final addresses = await firebaseProvider.getUserAddresses();
+        setState(() {
+          _addresses = addresses;
+          _isLoading = false;
+        });
+      } catch (e) {
+        setState(() {
+          _addresses = [];
+          _isLoading = false;
+        });
+        print('Error loading addresses: $e');
+      }
+    } else {
+      setState(() {
+        _addresses = [];
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _navigateToAddEditAddress(FirebaseProvider firebaseProvider,
+      {Address? address}) async {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
@@ -287,58 +362,46 @@ class _AddressesPageState extends State<AddressesPage> {
     }
   }
 
-  void _setAsDefault(Address address) {
-    setState(() {
+  void _setAsDefault(Address address, FirebaseProvider firebaseProvider) async {
+    try {
       // Remove default from all addresses
-      for (int i = 0; i < _addresses.length; i++) {
-        _addresses[i] = _addresses[i].copyWith(isDefault: false);
+      for (final addr in _addresses) {
+        if (addr.isDefault && addr.id != address.id) {
+          await firebaseProvider.updateAddress(addr.copyWith(isDefault: false));
+        }
       }
+
       // Set the selected address as default
-      final index = _addresses.indexWhere((a) => a.id == address.id);
-      if (index != -1) {
-        _addresses[index] = _addresses[index].copyWith(isDefault: true);
+      await firebaseProvider.updateAddress(address.copyWith(isDefault: true));
+
+      setState(() {
+        // Update local state
+        for (int i = 0; i < _addresses.length; i++) {
+          _addresses[i] = _addresses[i].copyWith(isDefault: false);
+        }
+        final index = _addresses.indexWhere((a) => a.id == address.id);
+        if (index != -1) {
+          _addresses[index] = _addresses[index].copyWith(isDefault: true);
+        }
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.addressSetAsDefault),
+            backgroundColor: AppColors.success,
+          ),
+        );
       }
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.addressSetAsDefault),
-        backgroundColor: AppColors.success,
-      ),
-    );
-  }
-
-  void _deleteAddress(Address address, AppLocalizations l10n) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteAddress),
-        content: Text(l10n.deleteAddressConfirmation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error setting default address: $e'),
+            backgroundColor: AppColors.error,
           ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(() {
-                _addresses.removeWhere((a) => a.id == address.id);
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(l10n.addressDeleted),
-                  backgroundColor: AppColors.success,
-                ),
-              );
-            },
-            child: Text(
-              l10n.delete,
-              style: const TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
-    );
+        );
+      }
+    }
   }
 }

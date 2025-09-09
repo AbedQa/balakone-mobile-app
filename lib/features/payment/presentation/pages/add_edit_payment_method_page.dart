@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/models/payment_method.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_text_field.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class AddEditPaymentMethodPage extends StatefulWidget {
   final PaymentMethod? paymentMethod;
@@ -17,6 +18,34 @@ class AddEditPaymentMethodPage extends StatefulWidget {
   @override
   State<AddEditPaymentMethodPage> createState() =>
       _AddEditPaymentMethodPageState();
+}
+
+class CardNumberInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text;
+    if (text.length <= 4) {
+      return newValue;
+    }
+
+    final buffer = StringBuffer();
+    for (int i = 0; i < text.length; i++) {
+      buffer.write(text[i]);
+      final nonZeroIndex = i + 1;
+      if (nonZeroIndex % 4 == 0 && nonZeroIndex != text.length) {
+        buffer.write(' ');
+      }
+    }
+
+    final string = buffer.toString();
+    return newValue.copyWith(
+      text: string,
+      selection: TextSelection.collapsed(offset: string.length),
+    );
+  }
 }
 
 class _AddEditPaymentMethodPageState extends State<AddEditPaymentMethodPage> {
@@ -43,43 +72,6 @@ class _AddEditPaymentMethodPageState extends State<AddEditPaymentMethodPage> {
     PaymentType.googlePay,
     PaymentType.bankTransfer,
   ];
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.paymentMethod != null) {
-      _populateFields();
-    }
-  }
-
-  void _populateFields() {
-    final paymentMethod = widget.paymentMethod!;
-    _titleController.text = paymentMethod.title;
-    _cardNumberController.text = paymentMethod.cardNumber ?? '';
-    _cardHolderNameController.text = paymentMethod.cardHolderName ?? '';
-    _expiryMonthController.text = paymentMethod.expiryMonth ?? '';
-    _expiryYearController.text = paymentMethod.expiryYear ?? '';
-    _cvvController.text = paymentMethod.cvv ?? '';
-    _bankNameController.text = paymentMethod.bankName ?? '';
-    _accountNumberController.text = paymentMethod.accountNumber ?? '';
-    _routingNumberController.text = paymentMethod.routingNumber ?? '';
-    _selectedType = paymentMethod.type;
-    _isDefault = paymentMethod.isDefault;
-  }
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _cardNumberController.dispose();
-    _cardHolderNameController.dispose();
-    _expiryMonthController.dispose();
-    _expiryYearController.dispose();
-    _cvvController.dispose();
-    _bankNameController.dispose();
-    _accountNumberController.dispose();
-    _routingNumberController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -441,6 +433,54 @@ class _AddEditPaymentMethodPageState extends State<AddEditPaymentMethodPage> {
     );
   }
 
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _cardNumberController.dispose();
+    _cardHolderNameController.dispose();
+    _expiryMonthController.dispose();
+    _expiryYearController.dispose();
+    _cvvController.dispose();
+    _bankNameController.dispose();
+    _accountNumberController.dispose();
+    _routingNumberController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.paymentMethod != null) {
+      _populateFields();
+    }
+  }
+
+  void _deletePaymentMethod(AppLocalizations l10n) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deletePaymentMethod),
+        content: Text(l10n.deletePaymentMethodConfirmation),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pop(context, true); // Return true to indicate deletion
+            },
+            child: Text(
+              l10n.delete,
+              style: const TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   String _getPaymentMethodTypeName(PaymentType type, AppLocalizations l10n) {
     switch (type) {
       case PaymentType.creditCard:
@@ -458,6 +498,21 @@ class _AddEditPaymentMethodPageState extends State<AddEditPaymentMethodPage> {
       case PaymentType.cashOnDelivery:
         return l10n.cashOnDelivery;
     }
+  }
+
+  void _populateFields() {
+    final paymentMethod = widget.paymentMethod!;
+    _titleController.text = paymentMethod.title;
+    _cardNumberController.text = paymentMethod.cardNumber ?? '';
+    _cardHolderNameController.text = paymentMethod.cardHolderName ?? '';
+    _expiryMonthController.text = paymentMethod.expiryMonth ?? '';
+    _expiryYearController.text = paymentMethod.expiryYear ?? '';
+    _cvvController.text = paymentMethod.cvv ?? '';
+    _bankNameController.text = paymentMethod.bankName ?? '';
+    _accountNumberController.text = paymentMethod.accountNumber ?? '';
+    _routingNumberController.text = paymentMethod.routingNumber ?? '';
+    _selectedType = paymentMethod.type;
+    _isDefault = paymentMethod.isDefault;
   }
 
   void _savePaymentMethod() async {
@@ -539,59 +594,5 @@ class _AddEditPaymentMethodPageState extends State<AddEditPaymentMethodPage> {
         _isLoading = false;
       });
     }
-  }
-
-  void _deletePaymentMethod(AppLocalizations l10n) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deletePaymentMethod),
-        content: Text(l10n.deletePaymentMethodConfirmation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context, true); // Return true to indicate deletion
-            },
-            child: Text(
-              l10n.delete,
-              style: const TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class CardNumberInputFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final text = newValue.text;
-    if (text.length <= 4) {
-      return newValue;
-    }
-
-    final buffer = StringBuffer();
-    for (int i = 0; i < text.length; i++) {
-      buffer.write(text[i]);
-      final nonZeroIndex = i + 1;
-      if (nonZeroIndex % 4 == 0 && nonZeroIndex != text.length) {
-        buffer.write(' ');
-      }
-    }
-
-    final string = buffer.toString();
-    return newValue.copyWith(
-      text: string,
-      selection: TextSelection.collapsed(offset: string.length),
-    );
   }
 }

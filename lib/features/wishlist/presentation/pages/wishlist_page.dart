@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
+
+import '../../../../core/models/product.dart';
+import '../../../../core/providers/firebase_provider.dart';
+import '../../../../core/services/cart_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
-import '../../../../core/models/product.dart';
-import '../../../../core/services/mock_data_service.dart';
+import '../../../../l10n/app_localizations.dart';
 
 class WishlistPage extends StatefulWidget {
-  const WishlistPage({Key? key}) : super(key: key);
+  const WishlistPage({super.key});
 
   @override
   State<WishlistPage> createState() => _WishlistPageState();
@@ -19,55 +22,126 @@ class _WishlistPageState extends State<WishlistPage> {
   bool _isLoading = true;
 
   @override
-  void initState() {
-    super.initState();
-    _loadWishlistItems();
-  }
-
-  void _loadWishlistItems() {
-    // Mock wishlist items - in real app, this would come from a service
-    setState(() {
-      _isLoading = true;
-    });
-
-    // Simulate loading delay
-    Future.delayed(const Duration(milliseconds: 500), () {
-      setState(() {
-        _wishlistItems = MockDataService.getProducts()
-            .where((product) => product.isFavorite)
-            .toList();
-        _isLoading = false;
-      });
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      appBar: CustomAppBar(
-        title: l10n.savedItems,
-        actions: [
-          if (_wishlistItems.isNotEmpty)
-            TextButton(
-              onPressed: _clearAllItems,
-              child: Text(
-                l10n.clearAll,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: AppColors.error,
-                  fontWeight: FontWeight.w600,
+    return Consumer<FirebaseProvider>(
+      builder: (context, firebaseProvider, child) {
+        // If user is not authenticated, show empty state
+        if (!firebaseProvider.isAuthenticated) {
+          return Scaffold(
+            appBar: CustomAppBar(title: l10n.savedItems),
+            body: _buildEmptyState(l10n),
+          );
+        }
+
+        return Scaffold(
+          appBar: CustomAppBar(
+            title: l10n.savedItems,
+            actions: [
+              if (_wishlistItems.isNotEmpty)
+                TextButton(
+                  onPressed: () => _clearAllItems(firebaseProvider),
+                  child: Text(
+                    l10n.clearAll,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: AppColors.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-        ],
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _wishlistItems.isEmpty
-              ? _buildEmptyState(l10n)
-              : _buildWishlistContent(l10n),
+            ],
+          ),
+          body: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _wishlistItems.isEmpty
+                  ? _buildEmptyState(l10n)
+                  : _buildWishlistContent(l10n, firebaseProvider),
+        );
+      },
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Use post-frame callback to avoid setState during build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadWishlistItems();
+    });
+  }
+
+  void _addAllToCart(FirebaseProvider firebaseProvider) async {
+    final inStockItems =
+        _wishlistItems.where((product) => product.isInStock).toList();
+
+    if (inStockItems.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.noInStockItems),
+          backgroundColor: AppColors.warning,
+        ),
+      );
+      return;
+    }
+
+    try {
+      for (final product in inStockItems) {
+        await firebaseProvider.addToCart(product.id, 1);
+      }
+
+      // Also add to local cart service
+      final cartService = Provider.of<CartService>(context, listen: false);
+      for (final product in inStockItems) {
+        cartService.addItem(product, size: 'M', color: 'Black');
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.allItemsAddedToCart),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error adding items to cart: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  void _addToCart(Product product, FirebaseProvider firebaseProvider) async {
+    try {
+      await firebaseProvider.addToCart(product.id, 1);
+
+      // Also add to local cart service
+      final cartService = Provider.of<CartService>(context, listen: false);
+      cartService.addItem(product, size: 'M', color: 'Black');
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.addedToCart),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error adding item to cart: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildEmptyState(AppLocalizations l10n) {
@@ -107,7 +181,8 @@ class _WishlistPageState extends State<WishlistPage> {
     );
   }
 
-  Widget _buildWishlistContent(AppLocalizations l10n) {
+  Widget _buildWishlistContent(
+      AppLocalizations l10n, FirebaseProvider firebaseProvider) {
     return Column(
       children: [
         // Header with item count
@@ -125,7 +200,7 @@ class _WishlistPageState extends State<WishlistPage> {
               const Spacer(),
               CustomButton(
                 text: l10n.addAllToCart,
-                onPressed: _addAllToCart,
+                onPressed: () => _addAllToCart(firebaseProvider),
                 type: ButtonType.outline,
                 width: 140,
               ),
@@ -146,7 +221,7 @@ class _WishlistPageState extends State<WishlistPage> {
             itemCount: _wishlistItems.length,
             itemBuilder: (context, index) {
               final product = _wishlistItems[index];
-              return _buildWishlistItem(product, l10n);
+              return _buildWishlistItem(product, l10n, firebaseProvider);
             },
           ),
         ),
@@ -154,7 +229,8 @@ class _WishlistPageState extends State<WishlistPage> {
     );
   }
 
-  Widget _buildWishlistItem(Product product, AppLocalizations l10n) {
+  Widget _buildWishlistItem(Product product, AppLocalizations l10n,
+      FirebaseProvider firebaseProvider) {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
@@ -198,7 +274,8 @@ class _WishlistPageState extends State<WishlistPage> {
                         color: AppColors.error,
                         size: 20,
                       ),
-                      onPressed: () => _removeFromWishlist(product),
+                      onPressed: () =>
+                          _removeFromWishlist(product, firebaseProvider),
                     ),
                   ),
                 ),
@@ -289,8 +366,9 @@ class _WishlistPageState extends State<WishlistPage> {
                   const SizedBox(height: 8),
                   CustomButton(
                     text: l10n.addToCart,
-                    onPressed:
-                        product.isInStock ? () => _addToCart(product) : null,
+                    onPressed: product.isInStock
+                        ? () => _addToCart(product, firebaseProvider)
+                        : null,
                     width: double.infinity,
                     height: 42,
                   ),
@@ -303,61 +381,7 @@ class _WishlistPageState extends State<WishlistPage> {
     );
   }
 
-  void _removeFromWishlist(Product product) {
-    setState(() {
-      _wishlistItems.remove(product);
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.removedFromWishlist),
-        action: SnackBarAction(
-          label: AppLocalizations.of(context)!.undo,
-          onPressed: () {
-            setState(() {
-              _wishlistItems.add(product);
-            });
-          },
-        ),
-        backgroundColor: AppColors.primary,
-      ),
-    );
-  }
-
-  void _addToCart(Product product) {
-    // TODO: Implement add to cart functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.addedToCart),
-        backgroundColor: AppColors.success,
-      ),
-    );
-  }
-
-  void _addAllToCart() {
-    final inStockItems =
-        _wishlistItems.where((product) => product.isInStock).toList();
-
-    if (inStockItems.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.noInStockItems),
-          backgroundColor: AppColors.warning,
-        ),
-      );
-      return;
-    }
-
-    // TODO: Implement add all to cart functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context)!.allItemsAddedToCart),
-        backgroundColor: AppColors.success,
-      ),
-    );
-  }
-
-  void _clearAllItems() {
+  void _clearAllItems(FirebaseProvider firebaseProvider) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -369,11 +393,28 @@ class _WishlistPageState extends State<WishlistPage> {
             child: Text(AppLocalizations.of(context)!.cancel),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              setState(() {
-                _wishlistItems.clear();
-              });
+
+              try {
+                // Remove all items from Firebase
+                for (final product in _wishlistItems) {
+                  await firebaseProvider.toggleFavorite(product.id, false);
+                }
+
+                setState(() {
+                  _wishlistItems.clear();
+                });
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Error clearing wishlist: $e'),
+                      backgroundColor: AppColors.error,
+                    ),
+                  );
+                }
+              }
             },
             child: Text(
               AppLocalizations.of(context)!.clear,
@@ -383,5 +424,82 @@ class _WishlistPageState extends State<WishlistPage> {
         ],
       ),
     );
+  }
+
+  void _loadWishlistItems() async {
+    final firebaseProvider =
+        Provider.of<FirebaseProvider>(context, listen: false);
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    // Only load wishlist items if user is authenticated
+    if (firebaseProvider.isAuthenticated) {
+      try {
+        final favoriteProductIds = await firebaseProvider.getUserFavorites();
+        final allProducts = await firebaseProvider.getProducts();
+
+        setState(() {
+          _wishlistItems = allProducts
+              .where((product) => favoriteProductIds.contains(product.id))
+              .toList();
+          _isLoading = false;
+        });
+      } catch (e) {
+        setState(() {
+          _wishlistItems = [];
+          _isLoading = false;
+        });
+        print('Error loading wishlist items: $e');
+      }
+    } else {
+      setState(() {
+        _wishlistItems = [];
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _removeFromWishlist(
+      Product product, FirebaseProvider firebaseProvider) async {
+    setState(() {
+      _wishlistItems.remove(product);
+    });
+
+    try {
+      // Remove from Firebase
+      await firebaseProvider.toggleFavorite(product.id, false);
+    } catch (e) {
+      // If Firebase operation fails, add the item back
+      setState(() {
+        _wishlistItems.add(product);
+      });
+      print('Error removing from wishlist: $e');
+    }
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.removedFromWishlist),
+          action: SnackBarAction(
+            label: AppLocalizations.of(context)!.undo,
+            onPressed: () async {
+              setState(() {
+                _wishlistItems.add(product);
+              });
+
+              try {
+                // Add back to Firebase
+                await firebaseProvider.toggleFavorite(product.id, true);
+              } catch (e) {
+                print('Error adding back to wishlist: $e');
+              }
+            },
+          ),
+          backgroundColor: AppColors.primary,
+        ),
+      );
+    }
   }
 }

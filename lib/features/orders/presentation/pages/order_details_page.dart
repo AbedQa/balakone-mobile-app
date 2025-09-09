@@ -1,10 +1,11 @@
 import 'package:ecommerce_app/features/help/presentation/pages/help_center_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_app_bar.dart';
 import '../../../../core/widgets/custom_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'orders_page.dart';
 
 class OrderDetailsPage extends StatelessWidget {
@@ -61,192 +62,44 @@ class OrderDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildOrderStatusCard(BuildContext context, AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              _getStatusIcon(order.status),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _getStatusText(order.status, l10n),
-                      style: AppTextStyles.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).textTheme.bodyMedium?.color,
-                      ),
-                    ),
-                    Text(
-                      _getStatusDescription(order.status, l10n),
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (order.status == OrderStatus.shipped ||
-              order.status == OrderStatus.delivered) ...[
-            const SizedBox(height: 16),
-            _buildTrackingInfo(l10n, context),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _getStatusIcon(OrderStatus status) {
-    IconData icon;
-    Color color;
-
-    switch (status) {
-      case OrderStatus.processing:
-        icon = Icons.schedule;
-        color = AppColors.warning;
-        break;
-      case OrderStatus.shipped:
-        icon = Icons.local_shipping;
-        color = AppColors.primary;
-        break;
-      case OrderStatus.delivered:
-        icon = Icons.check_circle;
-        color = AppColors.success;
-        break;
-      case OrderStatus.cancelled:
-        icon = Icons.cancel;
-        color = AppColors.error;
-        break;
-    }
-
-    return Container(
-      width: 50,
-      height: 50,
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        shape: BoxShape.circle,
-      ),
-      child: Icon(
-        icon,
-        color: color,
-        size: 24,
-      ),
-    );
-  }
-
-  String _getStatusText(OrderStatus status, AppLocalizations l10n) {
-    switch (status) {
-      case OrderStatus.processing:
-        return l10n.orderProcessing;
-      case OrderStatus.shipped:
-        return l10n.orderShipped;
-      case OrderStatus.delivered:
-        return l10n.orderDelivered;
-      case OrderStatus.cancelled:
-        return l10n.orderCancelled;
-    }
-  }
-
-  String _getStatusDescription(OrderStatus status, AppLocalizations l10n) {
-    switch (status) {
-      case OrderStatus.processing:
-        return l10n.orderProcessingDescription;
-      case OrderStatus.shipped:
-        return l10n.orderShippedDescription;
-      case OrderStatus.delivered:
-        return l10n.orderDeliveredDescription;
-      case OrderStatus.cancelled:
-        return l10n.orderCancelledDescription;
-    }
-  }
-
-  Widget _buildTrackingInfo(AppLocalizations l10n, BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.local_shipping,
-            color: AppColors.primary,
-            size: 20,
-          ),
-          const SizedBox(width: 8),
+  Widget _buildActionButtons(BuildContext context, AppLocalizations l10n) {
+    return Row(
+      children: [
+        if (order.status == OrderStatus.delivered) ...[
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.trackingNumber,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  'TRK-${order.id}',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).textTheme.bodyMedium?.color,
-                  ),
-                ),
-              ],
+            child: CustomButton(
+              text: l10n.reorder,
+              onPressed: () {
+                // Implement reorder
+              },
+              type: ButtonType.outline,
             ),
           ),
-          CustomButton(
-            text: l10n.trackPackage,
-            onPressed: () {
-              // Open tracking
-            },
-            type: ButtonType.outline,
-            width: 100,
-          ),
+          const SizedBox(width: 12),
         ],
-      ),
-    );
-  }
-
-  Widget _buildOrderItemsSection(BuildContext context, AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.orderItems,
-          style: AppTextStyles.titleMedium.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).textTheme.bodyMedium?.color,
+        if (order.status == OrderStatus.processing) ...[
+          Expanded(
+            child: CustomButton(
+              text: l10n.cancelOrder,
+              onPressed: () {
+                // Implement cancel order
+              },
+              type: ButtonType.outline,
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            children: [
-              ...order.items.asMap().entries.map((entry) {
-                final index = entry.key;
-                final item = entry.value;
-                return _buildOrderItem(
-                    item, l10n, index < order.items.length - 1, context);
-              }),
-            ],
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: CustomButton(
+            text: l10n.contactSupport,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => HelpCenterPage(),
+                ),
+              );
+            },
           ),
         ),
       ],
@@ -315,6 +168,173 @@ class OrderDetailsPage extends StatelessWidget {
           if (showDivider) const Divider(),
         ],
       ),
+    );
+  }
+
+  Widget _buildOrderItemsSection(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.orderItems,
+          style: AppTextStyles.titleMedium.copyWith(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            children: [
+              ...order.items.asMap().entries.map((entry) {
+                final index = entry.key;
+                final item = entry.value;
+                return _buildOrderItem(
+                    item, l10n, index < order.items.length - 1, context);
+              }),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOrderStatusCard(BuildContext context, AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _getStatusIcon(order.status),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _getStatusText(order.status, l10n),
+                      style: AppTextStyles.titleMedium.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                      ),
+                    ),
+                    Text(
+                      _getStatusDescription(order.status, l10n),
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (order.status == OrderStatus.shipped ||
+              order.status == OrderStatus.delivered) ...[
+            const SizedBox(height: 16),
+            _buildTrackingInfo(l10n, context),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrderSummary(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.orderSummary,
+          style: AppTextStyles.titleMedium.copyWith(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            children: [
+              _buildSummaryRow(
+                  l10n.orderDate, _formatDate(order.orderDate), context),
+              _buildSummaryRow(l10n.orderNumber, order.id, context),
+              _buildSummaryRow(
+                  l10n.total, '\$${order.total.toStringAsFixed(0)}', context,
+                  isTotal: true),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPaymentSection(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.paymentInformation,
+          style: AppTextStyles.titleMedium.copyWith(
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.payment,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.paymentMethod,
+                      style: AppTextStyles.bodyLarge.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                      ),
+                    ),
+                    Text(
+                      order.paymentMethod,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: Theme.of(context).textTheme.bodyMedium?.color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -398,94 +418,6 @@ class OrderDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentSection(BuildContext context, AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.paymentInformation,
-          style: AppTextStyles.titleMedium.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).textTheme.bodyMedium?.color,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.payment,
-                color: AppColors.primary,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.paymentMethod,
-                      style: AppTextStyles.bodyLarge.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).textTheme.bodyMedium?.color,
-                      ),
-                    ),
-                    Text(
-                      order.paymentMethod,
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: Theme.of(context).textTheme.bodyMedium?.color,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildOrderSummary(BuildContext context, AppLocalizations l10n) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.orderSummary,
-          style: AppTextStyles.titleMedium.copyWith(
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).textTheme.bodyMedium?.color,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            children: [
-              _buildSummaryRow(
-                  l10n.orderDate, _formatDate(order.orderDate), context),
-              _buildSummaryRow(l10n.orderNumber, order.id, context),
-              _buildSummaryRow(
-                  l10n.total, '\$${order.total.toStringAsFixed(0)}', context,
-                  isTotal: true),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildSummaryRow(String label, String value, BuildContext context,
       {bool isTotal = false}) {
     return Padding(
@@ -521,51 +453,120 @@ class OrderDetailsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButtons(BuildContext context, AppLocalizations l10n) {
-    return Row(
-      children: [
-        if (order.status == OrderStatus.delivered) ...[
-          Expanded(
-            child: CustomButton(
-              text: l10n.reorder,
-              onPressed: () {
-                // Implement reorder
-              },
-              type: ButtonType.outline,
-            ),
+  Widget _buildTrackingInfo(AppLocalizations l10n, BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.local_shipping,
+            color: AppColors.primary,
+            size: 20,
           ),
-          const SizedBox(width: 12),
-        ],
-        if (order.status == OrderStatus.processing) ...[
+          const SizedBox(width: 8),
           Expanded(
-            child: CustomButton(
-              text: l10n.cancelOrder,
-              onPressed: () {
-                // Implement cancel order
-              },
-              type: ButtonType.outline,
-            ),
-          ),
-          const SizedBox(width: 12),
-        ],
-        Expanded(
-          child: CustomButton(
-            text: l10n.contactSupport,
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => HelpCenterPage(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.trackingNumber,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              );
-            },
+                Text(
+                  'TRK-${order.id}',
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).textTheme.bodyMedium?.color,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+          CustomButton(
+            text: l10n.trackPackage,
+            onPressed: () {
+              // Open tracking
+            },
+            type: ButtonType.outline,
+            width: 100,
+          ),
+        ],
+      ),
     );
   }
 
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
+  }
+
+  String _getStatusDescription(OrderStatus status, AppLocalizations l10n) {
+    switch (status) {
+      case OrderStatus.processing:
+        return l10n.orderProcessingDescription;
+      case OrderStatus.shipped:
+        return l10n.orderShippedDescription;
+      case OrderStatus.delivered:
+        return l10n.orderDeliveredDescription;
+      case OrderStatus.cancelled:
+        return l10n.orderCancelledDescription;
+    }
+  }
+
+  Widget _getStatusIcon(OrderStatus status) {
+    IconData icon;
+    Color color;
+
+    switch (status) {
+      case OrderStatus.processing:
+        icon = Icons.schedule;
+        color = AppColors.warning;
+        break;
+      case OrderStatus.shipped:
+        icon = Icons.local_shipping;
+        color = AppColors.primary;
+        break;
+      case OrderStatus.delivered:
+        icon = Icons.check_circle;
+        color = AppColors.success;
+        break;
+      case OrderStatus.cancelled:
+        icon = Icons.cancel;
+        color = AppColors.error;
+        break;
+    }
+
+    return Container(
+      width: 50,
+      height: 50,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(
+        icon,
+        color: color,
+        size: 24,
+      ),
+    );
+  }
+
+  String _getStatusText(OrderStatus status, AppLocalizations l10n) {
+    switch (status) {
+      case OrderStatus.processing:
+        return l10n.orderProcessing;
+      case OrderStatus.shipped:
+        return l10n.orderShipped;
+      case OrderStatus.delivered:
+        return l10n.orderDelivered;
+      case OrderStatus.cancelled:
+        return l10n.orderCancelled;
+    }
   }
 }
